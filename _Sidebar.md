@@ -1,5 +1,6 @@
 - SEIMS原理
   - [总体介绍](TheoryOverall)
+  - [主程序代码逻辑] 
 - 编译和安装
   - [Windows](Windows)
   - [Linux](Linux)
