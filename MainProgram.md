@@ -6,4 +6,4 @@
 
 ModuleFactory::Init函数按config文件中的模块列表读取DLL，并提取元数据XML。然后，建立模块之间输入、输出的连接关系。
 
-ModuleFactory::CreateModuleList
+ModuleFactory::CreateModuleList：从数据库中读取Parameters，并赋值给模块的变量
