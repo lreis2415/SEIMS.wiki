@@ -4,6 +4,6 @@
 
 在解析XML元数据文档的时候（ModuleFactory::ReadInputSetting），同样做了上述处理。
 
-ModuleFactory::Init函数按config文件中的模块列表读取DLL，并提取元数据XML
+ModuleFactory::Init函数按config文件中的模块列表读取DLL，并提取元数据XML。然后，建立模块之间输入、输出的连接关系。
 
 ModuleFactory::CreateModuleList
