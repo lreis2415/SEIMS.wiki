@@ -25,7 +25,7 @@ SEIMS模型主要编程语言为C/C++和Python，采用CMake组织代码。由�
 打开Git shell进行如下设置：
 
 ```
-# AutoCRLF, 设置提交、检出时均不转换
+# AutoCRLF, 提交（commit）时转换为LF，检出（checkout）时不转换
 git config --global core.autocrlf input
 # SafeCRLF, 设置拒绝提交包含混合换行符的文件，并且在提交混合换行符的文件时给出警告，从而手动转换为LF换行符后提交
 git config --global core.safecrlf warn
