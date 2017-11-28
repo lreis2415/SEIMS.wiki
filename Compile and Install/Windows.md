@@ -142,6 +142,8 @@ Microsoft MPI (MS-MPI) 是微软基于MPICH实现的用于Windows平台开发和
 	cmake -G "Visual Studio 10 2010" ..
 	# 编译64位版本，此时一定确保GDAL和mongo-c-driver已配置好64位版本
 	cmake -G "Visual Studio 10 2010 Win64" .. -DARCH=64
+        # 编译64位版本，Visual Studio 2013
+        cmake -G "Visual Studio 12 2013 Win64" ..
 	msbuild.exe ALL_BUILD.vcxproj
     # p.s.1 如果编译release版本：
     # msbuild.exe ALL_BUILD.vcxproj /p:Configuration=Release
