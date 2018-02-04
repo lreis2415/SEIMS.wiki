@@ -1,6 +1,8 @@
 Linux下SEIMS模型的编译与运行
 ----------------
-> Latest update: 2017-3-23
+> Author: Liang-Jun Zhu
+>
+> Latest update: 2018-2-4
 
 ## 1. 准备工作
 
@@ -14,15 +16,12 @@ Linux下SEIMS模型的编译与运行
 
 ## 2. SEIMS编译和安装
 
-使用CMake编译SEIMS时有3个可选参数：
-1. `-DPARALLEL`，不添加则默认为编译`OpenMP`版本程序，添加`-DPARALLEL=MPI`则编译MPI/OpenMP混合版本；
-2. `-DARCH`，~~用于指定编译32位还是64程序(目前仅适用于Windows)，需要与`GDAL`和`mongo-c-driver`版本匹配，不添加则默认为32位程序，添加`-DARCH=64`则为64位；~~
-3. `-DSTROM`，用于指定是否编译次降水模型，不添加默认为0，即长时段模型，添加`-DSTROM=1`则编译次降水模型。
-4. `-DUNITTEST`，用于指定是否编译基于Googletest的单元测试模块
-5. `-DINSTALL_PREFIX`，用于指定安装路径，如不指定，默认为源码目录下的`bin`文件夹。
+使用CMake编译SEIMS时有2个可选参数：
+1. `-DUNITTEST`，用于指定是否编译基于Googletest的单元测试模块
+2. `-DINSTALL_PREFIX`，用于指定安装路径，如不指定，默认为源码目录下的`bin`文件夹。
 
 ```shell
-cd <SEIMS root path>/seims
+cd <SEIMS root path>
 mkdir build
 cd build
 /home/zhulj/CMake/bin/cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=/home/zhulj/gcc4.8.4/bin/gcc -DCMAKE_CXX_COMPILER=/home/zhulj/gcc4.8.4/bin/g++
@@ -31,10 +30,10 @@ make install
 ```
 
 + 在执行`make`命令时，可追加 `-j 4`命令利用CPU多核性能并行编译程序，提高编译速度，并行进程数最好设置为物理核数的2倍。
-+ 编译完成之后，SEIMS模型所有可执行文件和模块库均安装于`<SEIMS root path>/seims/bin`目录下。
++ 编译完成之后，SEIMS模型所有可执行文件和模块库均安装于`<SEIMS root path>/bin`目录下。
 
 ## 3. Python for SEIMS 依赖包的安装
- 
+
 SEIMS预处理、后处理、率定、情景分析等所需的Python依赖库及版本要求如下：
 
 ```py
@@ -51,6 +50,8 @@ pathlib2>=2.0.0
 # Scenario analysis
 deap>=1.0.2
 scoop>=0.7.1.1
+# Parameter sensitivity and calibration
+SALib
 ```
 
 + SEIMS提供了自动安装脚本，脚本依赖于pip，因此请确保pip已正确安装，[参考教程](https://pip.pypa.io/en/stable/installing/)：
