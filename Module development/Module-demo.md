@@ -39,10 +39,27 @@
 
 **利用CMAKE新建模块工程**：
 
-+ 在`SEIMS/src/modules/test`下新建目录`IO_TEST`，并在`SEIMS/src/modules/test/CMakeLists.txt`中添加语句`ADD_SUBDIRECTORY(./IO_TEST)`；
-+ 复制`SEIMS/src/modules/test/template/`目录下的元数据模板`api.cpp`，头文件模板`template.h`，实现函数模板`template.cpp`，以及`CMakeLists.txt`到`IO_TEST`目录下；
-+ 根据需要，对头文件和实现函数文件进行重命名，这里我们重命名为`IO_test.h`和`IO_test.cpp`,并修改`CMakeLists.txt`中相关设置，具体如下图所示
-![](http://zhulj-blog.oss-cn-beijing.aliyuncs.com/SEIMS-wiki%2Fcmakelist-modification.jpg)
++ 在`SEIMS/seims/src/modules/test`下新建目录`IO_TEST`，并在`SEIMS/seims/src/modules/test/CMakeLists.txt`中添加语句`ADD_SUBDIRECTORY(./IO_TEST)` 以增加对该模块的编译；
+
++ 复制`SEIMS/seims/src/modules/test/template/`目录下的元数据模板`api.cpp`，头文件模板`template.h`，实现函数模板`template.cpp`，以及`CMakeLists.txt`到`IO_TEST`目录下；
+
++ 根据需要，对头文件和实现函数文件进行重命名，这里我们重命名为`IO_test.h`和`IO_test.cpp`,并修改`CMakeLists.txt`中**模块名称**和**链接库（如有需要）**的设置，即第4、6、7、9行：
+
+  ```cmake
+  MESSAGE(STATUS "        Compiling test_subdir: IO_TEST...")
+  FILE(GLOB CUR_SRC_LIST ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
+  SET(SRC_LIST ${MODULE_SRC} ${CUR_SRC_LIST})
+  ADD_LIBRARY(IO_TEST SHARED ${SRC_LIST})
+  SET(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR})
+  TARGET_LINK_LIBRARIES(IO_TEST util data bmps module_setting ${BSON_LIBRARIES} ${MONGOC_LIBRARIES})
+  INSTALL(TARGETS IO_TEST DESTINATION ${INSTALL_DIR})
+  IF (MSVC)
+      SET_PROPERTY(TARGET IO_TEST PROPERTY FOLDER "modules/test")
+  ENDIF ()
+  ```
+
+  ​
+
 + 一切准备就绪，打开Visual Studio 命令提示工具进行编译，随后打开VS，便可看到新增的模块工程，如下图：
 ![](http://zhulj-blog.oss-cn-beijing.aliyuncs.com/SEIMS-wiki%2Fnew-module-created.jpg)
 
@@ -53,7 +70,7 @@
 为了便于统一修改，并保持SEIMS整体的一致性，`api.cpp`中所有字符串类型的元数据信息均在`src/base/util/text.h`头文件中以宏定义`#define`的形式进行管理。
 
 ### 2.1 SetClass
-定义模块所属模块组及描述，在`text.h`中定义为`MCLS_`及`MCLSDESC_`，如：
+定义模块所属**模块组（MCLS_）**和**模块组描述（MCLSDESC_）** ，如：
 
 ```cpp
 /// Potential Evapotranspiration Modules
@@ -62,7 +79,7 @@
 ```
 
 ### 2.2 SetID, SetDescription
-定义该模块的唯一标识符ID和描述，在`text.h`中定义为`MID_`及`MDESC_`，如：
+定义该模块的**唯一标识符ID（MID_）**和**描述（MDESC_）**，如：
 
 ```cpp
 #define MID_PET_H		"PET_H"
@@ -72,7 +89,7 @@ SetName 同 SetID
 
 ### 2.3 AddParameter
 
-所有从数据库中原始读取的参数，均以AddParameter形式定义，这些参数在模拟开始前从数据库中读取，以指针的形式在不同模块间传递，模拟开始后，不重复读取！
+所有从数据库中原始读取的参数，均以`AddParameter`形式定义，这些参数在模拟开始前从数据库中读取，以指针的形式在不同模块间传递，模拟开始后，不重复读取！
 
 共有5个输入：
 
@@ -183,45 +200,31 @@ private:
 按照AddParameter，AddInput，AddOutput中参数定义顺序，在构造函数中依次进行参数初始化，基本原则为：
 
 + `DT_Single`类型数据设置为-1或者`NODATA`(`utils.h`中定义)
-+ `DT_Array1D`, `DT_Raster1D`, `DT_Array2D`和`DT_Raster2D`类型变量设置为`NULL`
++ `DT_Array1D`, `DT_Raster1D`, `DT_Array2D`和`DT_Raster2D`类型变量设置为`nullptr`
++ 其他自定义类的指针变量设置为`nullptr` ，如模拟情景数据类
 
 这里我们这样初始化：
 
 ```cpp
-IO_TEST::IO_TEST(void):m_nCells(-1), m_raster1D(NULL), m_raster2D(NULL),
-	m_output1Draster(NULL), m_output2Draster(NULL)
-{
+IO_TEST::IO_TEST() : m_nCells(-1), m_soilLayers(-1), m_nSoilLayrs(nullptr),
+                     m_raster1D(nullptr), m_raster2D(nullptr),
+                     m_scenario(nullptr), m_reaches(nullptr),
+                     m_output1Draster(nullptr), m_output2Draster(nullptr) {
 }
 ```
 
 ### 4.2 内存释放（析构函数）
 
-基本原则是：凡是在该模块中new的内存均需要在析构函数中释放，除非该变量在其他地方被显式释放。对于一维数组利用`delete[]`即可，对于二维数组则需要遍历释放，并重新赋值为`NULL`避免“野指针”。
+基本原则是：凡是在该模块中new的内存均需要在析构函数中释放，除非**该变量在其他地方被显式释放** ，如模拟情景类数据在`DataCenter` 类中被释放，无需在具体模块中释放。对于一维数组（包括`Array1D` 和`Raster1D` ）调用`Release1DArray()` 函数，对于二维数组则调用`Release2DArray` 函数，实际上这两个函数均执行了2步操作，即`delete[]` 和重新赋值为`nullptr`避免“野指针”，这两个函数为`utils.h`中定义的模板函数。
 
 这里我们这样释放内存：
 
 ```cpp
-IO_TEST::~IO_TEST(void)
-{
-	if (m_output1Draster != NULL)
-		delete[] m_output1Draster;
-	m_output1Draster = NULL;
-	if (m_output2Draster != NULL)
-	{
-		for(int i = 0; i < m_nCells; i++)
-			delete[] m_output2Draster[i];
-		delete[] m_output2Draster;
-		m_output2Draster = NULL;
-	}
+IO_TEST::~IO_TEST() {
+    if (m_output1Draster != nullptr) { Release1DArray(m_output1Draster); }
+    if (m_output2Draster != nullptr) { Release2DArray(m_nCells, m_output2Draster); }
+    // NOTE: m_scenario and m_reaches will be released in DataCenter!
 }
-```
-
-由于释放内存频繁用到，因此，在`utils.h`中定义了模板函数用于释放内存：
-
-```cpp
-#include "utils.h"
-if(m_output1Draster != NULL) Release1DArray(m_output1Draster);
-if(m_output2Draster != NULL) Release2DArray(m_nCells, m_output2Draster)
 ```
 
 ### 4.3 变量赋值
@@ -229,43 +232,40 @@ if(m_output2Draster != NULL) Release2DArray(m_nCells, m_output2Draster)
 赋值时首先进行数据长度检查（`CheckInputSize()`）,在进行长度检查时，顺便给栅格个数（`m_nCells`）赋值，随后对变量名进行匹配（`StringMatch()`），如果匹配则赋值，以`Set1DData`为例:
 
 ```cpp
-void IO_TEST::Set1DData(const char* key, int n, float* data)
-{
-	if(!this->CheckInputSize(key,n)) return;
-	string sk(key);
-	if(StringMatch(sk, VAR_CN2)) this->m_raster1D = data;
+void IO_TEST::Set1DData(const char *key, int n, float *data) {
+    if (!CheckInputSize(key, n)) return;
+    string sk(key);
+    if (StringMatch(sk, VAR_CN2)) { m_raster1D = data; }
+    if (StringMatch(sk, VAR_SOILLAYERS)) { m_nSoilLayrs = data; }
 }
 
-bool IO_TEST::CheckInputSize(const char* key, int n)
-{
-	if(n<=0)
-		throw ModelException("IO_TEST","CheckInputSize","Input data for "+string(key) +" is invalid. The size could not be less than zero.");
-	if(this->m_nCells != n)
-	{
-		if(this->m_nCells <=0) this->m_nCells = n;
-		else
-			throw ModelException("IO_TEST","CheckInputSize","Input data for "+string(key) +" is invalid. All the input data should have same size.");
-	}
-	return true;
+bool IO_TEST::CheckInputSize(const char *key, int n) {
+    CHECK_POSITIVE("IO_TEST", n, "CheckInputSize: "
+        "Input data for " + string(key) + " is invalid."
+        " The size could not be less than zero.");
+    if (m_nCells != n) {
+        if (m_nCells <= 0) { m_nCells = n; }
+        else {
+            throw ModelException("IO_TEST", "CheckInputSize", "Input data for " + string(key) +
+                " is invalid. All the input data should have same size.");
+        }
+    }
+    return true;
 }
 ```
 
 ### 4.4 参数有效性检查
 
-有效性检查函数`CheckInputData()`用于逐个判断SetValue系列函数中设置的输入是否均以成功赋值，如没有，则抛出异常。
+有效性检查函数`CheckInputData()`用于逐个判断`SetValue`系列函数中设置的输入是否均以成功赋值，如没有，则抛出异常，为简化代码量，在`SimulationModule.h`中定义了一系列宏，如`CHECK_POSITIVE`、`CHECK_POINTER`等。
 
 ```cpp
-bool IO_TEST::CheckInputData()
-{
-	if(this->m_date == -1) /// m_date is protected variable member in base class SimulationModule.
-		throw ModelException("IO_TEST","CheckInputData","You have not set the time.");
-	if(m_nCells <= 0)
-		throw ModelException("IO_TEST","CheckInputData","The dimension of the input data can not be less than zero.");
-	if(m_raster1D == NULL)
-		throw ModelException("IO_TEST","CheckInputData","The 1D raster input data can not be less than zero.");
-	if(m_raster2D == NULL)
-		throw ModelException("IO_TEST","CheckInputData","The 2D raster input data can not be less than zero.");
-	return true;
+bool IO_TEST::CheckInputData() {
+    CHECK_POSITIVE("IO_TEST", m_date, "You have not set the time.");
+    CHECK_POSITIVE("IO_TEST", m_nCells, "The length of the input data MUST greater than zero.");
+    CHECK_POINTER("IO_TEST", m_raster1D, "The 1D raster input data can not be nullptr.");
+    CHECK_POINTER("IO_TEST", m_raster2D, "The 2D raster input data can not be nullptr.");
+    CHECK_POINTER("IO_TEST", m_nSoilLayrs, "The soil layers of raster data can not be nullptr.");
+    return true;
 }
 ```
 
@@ -276,36 +276,24 @@ bool IO_TEST::CheckInputData()
 这里我们以简单的算法为例：
 
 ```cpp
-int IO_TEST::Execute()
-{
-	/// Initialize output variables
-	if (m_output1Draster == NULL)
-	{
-		m_output1Draster = new float[m_nCells];
+int IO_TEST::Execute() {
+    /// Initialize output variables
+    if (nullptr == m_output1Draster) { Initialize1DArray(m_nCells, m_output1Draster, 0.f); }
+
+    if (nullptr == m_output2Draster) { Initialize2DArray(m_nCells, m_soilLayers, m_output2Draster, NODATA_VALUE); }
+
+    /// Execute function
 #pragma omp parallel for
-		for (int i = 0; i < m_nCells; ++i)
-			m_output1Draster[i] = 0.f;
-	}
-	if (m_output2Draster == NULL)
-	{
-		m_output2Draster = new float*[m_nCells];
-#pragma omp parallel for
-		for (int i = 0; i < m_nCells; ++i)
-		{
-			m_output2Draster[i] = new float[m_soilLayers];
-			for(int j = 0; j < m_soilLayers; j++)
-				m_output2Draster[i][j] = 0.f;
-		}
-	}
-	/// Execute function
-#pragma omp parallel for
-	for (int i = 0; i < m_nCells; ++i)
-	{
-		m_output1Draster[i] = m_raster1D[i] * 0.5f;
-		for(int j = 0; j < m_soilLayers; j++)
-			m_output2Draster[i][j] = m_raster2D[i][j] + 2.f;
-	}
-	return true;
+    for (int i = 0; i < m_nCells; ++i) {
+        m_output1Draster[i] = m_raster1D[i] * 0.5f;
+        for (int j = 0; j < m_nSoilLayrs[i]; j++) {
+            m_output2Draster[i][j] = m_raster2D[i][j] + 2.f;
+        }
+    }
+    /// Write Scenario Information
+    // m_scenario->Dump("e:\\test\\bmpScenario2.txt");
+    int nReaches = m_reaches->GetReachNumber();
+    return 0;
 }
 ```
 
@@ -313,8 +301,8 @@ int IO_TEST::Execute()
 
 ```cpp
 /// Initialize output variables
-if(m_output1Draster == NULL) Initialize1DArray(m_nCells, m_output1Draster, 0.f)
-if(m_output2Draster == NULL) Initialize2DArray(m_nCells, m_soilLayers, m_output2Draster, 0.f)
+if(nullptr == m_output1Draster) { Initialize1DArray(m_nCells, m_output1Draster, 0.f); }
+if(nullptr == m_output2Draster) { Initialize2DArray(m_nCells, m_soilLayers, m_output2Draster, 0.f); }
 ```
 
 ### 4.6 编写变量输出代码
@@ -325,11 +313,10 @@ if(m_output2Draster == NULL) Initialize2DArray(m_nCells, m_soilLayers, m_output2
 void IO_TEST::Get2DData(const char* key, int* n, int* col, float*** data)
 {
 	string sk(key);
-	if(StringMatch(sk, "K_M"))
-	{
-		*data = this->m_output2Draster;
-		*n = this->m_nCells;
-		*col = this->m_soilLayers;
+	if(StringMatch(sk, "K_M")) {
+		*data = m_output2Draster;
+		*n = m_nCells;
+		*col = m_soilLayers;
 	}
 }
 ```
@@ -370,28 +357,19 @@ ENDTIME|2014-01-02 00:00:00
 分别设置2个输出，注意设置开始和结束时间要在file.in中模拟时间段之内，即：
 
 ```
-### -1 Module IO TEST
-OUTPUTID|CN2_M
-COUNT | 1
-TYPE | MEAN
-STARTTIME|2014-01-01 00:00:00
-ENDTIME|2014-01-02 00:00:00
-FILENAME | CN2_M.tif
-
-OUTPUTID|K_M
-COUNT | 1
-TYPE | MEAN
-STARTTIME|2014-01-01 00:00:00
-ENDTIME|2014-01-02 00:00:00
-FILENAME | K_M.tif
+# This file defines the desired outputs.
+# 1. One line for one output setting
+# 2. The format is OUTPUTID,TYPE,STARTTIME,ENDTIME,INTERVAL,INTERVAL_UNIT,SUBBASIN
+CN2,MEAN,2014-01-01 00:00:00,2014-01-02 00:00:00,1,DAY,ALL
+K_M,MEAN,2014-01-01 00:00:00,2014-01-02 00:00:00,1,DAY,ALL
 ```
 
 ### 5.4 运行模型
 
 我的运行命令为：
 
-```
-D:\Compile\SEIMS_OMP\Release\seims_omp E:\code\Hydro\SEIMS\model_data\TEST\model_dianbu_30m_longterm  6 0 127.0.0.1 27017
+```powershell
+D:\Compile\SEIMS_OMP\Release\seims_omp -wp E:\code\Hydro\SEIMS\model_data\TEST\model_dianbu_30m_longterm  -thread 6 -lyr 0 -host 127.0.0.1 -port 27017
 ```
 
 值得注意的是，模型目录文件夹名称一定要与MongoDB数据库名一致！
