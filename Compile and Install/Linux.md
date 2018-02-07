@@ -1,9 +1,5 @@
 Linux下SEIMS模型的编译与运行
 ----------------
-> Author: Liang-Jun Zhu
->
-> Latest update: 2018-2-4
-
 ## 1. 准备工作
 
 以192.168.6.55服务器上zhulj账号下的配置为例：

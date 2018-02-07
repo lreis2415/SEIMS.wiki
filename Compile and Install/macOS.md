@@ -1,10 +1,6 @@
 Install SEIMS on macOS
 ----------------------------
 
-First release: Liang-Jun Zhu
-
-Latest Updated：Feb.4, 2018
-
 > Note: 测试环境为Macbook Pro 13 （Late 2016） with macOS Sierra 10.12.3
 
 # 1. Prerequisites

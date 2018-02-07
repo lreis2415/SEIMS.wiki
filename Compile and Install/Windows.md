@@ -1,12 +1,6 @@
 Install SEIMS on Windows
 ----------------------------
 
-First release: Huiran Gao
-
-Reviewed and updated: Liang-Jun Zhu
-
-Latest Updated： Feb.4, 2018
-
 --------------------------
 # 目录
 
