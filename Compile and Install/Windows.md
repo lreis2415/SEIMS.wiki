@@ -29,7 +29,7 @@ Install SEIMS on Windows
 # 1. Prerequisites
 
 SEIMS模型采用C++和Python编写，支持子流域-栅格双层并行计算，在Windows下推荐采用Microsoft Visual Studio进行编译安装，安装前的准备包括：
-+ Microsoft Visual Studio 2013 或更高 -- C++源码编译器及IDE
++ Microsoft Visual Studio 2010 或更高 -- C++源码编译器及IDE
 + CMake 3.1+ -- 管理代码编译
 + GDAL 1.x with Python -- 矢栅数据读写库
 + mongo-c-driver 1.5+ -- 读写MongoDB
