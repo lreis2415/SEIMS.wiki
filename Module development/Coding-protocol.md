@@ -92,11 +92,9 @@ if (fFoo)  Bar();
 + `#ifndef ... #endif`宏命令之后要注释上这是对应的哪个宏命令，以防嵌套使用时混淆不清，尤其是中间代码过长的时候，如：
   ```cpp
   #ifdef windows
-  #define Tag_ModuleDirectoryName "\\"
   #define SEP "\\"
   #define Tag_DyLib ".dll"
   #else
-  #define Tag_ModuleDirectoryName "/"
   #define SEP "/"
   #define Tag_So "lib"
   #endif /* windows */
