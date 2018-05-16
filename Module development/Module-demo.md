@@ -51,7 +51,7 @@
   SET(SRC_LIST ${MODULE_SRC} ${CUR_SRC_LIST})
   ADD_LIBRARY(IO_TEST SHARED ${SRC_LIST})
   SET(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR})
-  TARGET_LINK_LIBRARIES(IO_TEST util data bmps module_setting ${BSON_LIBRARIES} ${MONGOC_LIBRARIES})
+  TARGET_LINK_LIBRARIES(IO_TEST module_setting ${BSON_LIBRARIES} ${MONGOC_LIBRARIES})
   INSTALL(TARGETS IO_TEST DESTINATION ${INSTALL_DIR})
   IF (MSVC)
       SET_PROPERTY(TARGET IO_TEST PROPERTY FOLDER "modules/test")
@@ -109,7 +109,7 @@ SetName 同 SetID
 	+ `DT_Scenario`：情景数据
 
 ### 2.4 AddInput
-所有来源于其他模块输出的参数均以AddInput的形式定义，这部分参数在模块运行之前，检查其他模块是否有输出该参数，如果有，则获取指针；如果该参数尚未初始化，则由对应模块的`initialOutputs()`函数进行初始化并输出。
+所有来源于其他模块输出的参数均以AddInput的形式定义，这部分参数在模块运行之前，检查其他模块是否有输出该参数，如果有，则获取指针；如果该参数尚未初始化，则由对应模块的` InitialOutputs()`函数进行初始化并输出。
 
 与AddParameter的设置基本一致，唯一的区别在于AddInput的变量来源必须是`Source_Module`。
 
