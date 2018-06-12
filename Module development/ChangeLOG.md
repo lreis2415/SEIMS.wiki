@@ -7,7 +7,7 @@ SEIMS CHANGE LOG
 
 ### 2016-6-29
 + 增加了养分循环模块组，包括大气沉降ATMDEP、矿化作用MINRL、养分迁移NUTRMV、泥沙吸附NUTRSED、坡面汇流NUTROL、河道汇流NUTRCH等
-+ 增加了生态模块组，目前包括实际蒸散发AET_PTH、作物管理措施MGT_SWAT、植物生长BIO_EPIC等
++ 增加了生态模块组，目前包括实际蒸散发AET_PTH、作物管理措施MGT_SWAT、植物生长PG_EPIC等
 + 预处理模块的多处更新，比如新增多年平均气温、积温计算、数据库导入前进行查重等
 + 梳理Base->BMPs模块，
 
