@@ -47,7 +47,7 @@ Last Updated: 2016-5-30
 |土壤蒸发|SET_LM|Linear method|未更新|未测试||
 |地下水|GWA_RE|Linear reservoir|未更新|未测试||
 ||GW_RSVR|Linear reservoir|未更新|未测试|与GWA_RE有何区别，命名待统一|
-|坡面侵蚀|MUSLE_AS|MUSLE model|未更新|未测试||
+|坡面侵蚀|SERO_MUSLE|MUSLE model|未更新|未测试||
 |溅蚀|SplashEro_Park|Park Equation|未更新|未测试|模块ID需简写|
 |坡面泥沙汇流|KinWavSed_OL|Energy function(Govers) method|未更新|未测试|确定原理、简写模块ID|
 |河道泥沙汇流|KinWavSed_CH|Srinivasan & Galvao function|未更新|未测试|确定原理、简写模块ID|
