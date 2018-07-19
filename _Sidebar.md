@@ -1,27 +1,24 @@
-- SEIMS原理
-  - [总体介绍](TheoryOverall)
-  - [主程序代码逻辑](MainProgram)
-- 编译和安装
+- Compile and Install
   - [Windows](Windows)
   - [Linux](Linux)
   - [macOS](macOS)
-- 运行SEIMS
-  - [预处理程序配置](Construct-python-env)
-  - [数据准备](Data-preparation)
-  - [数据预处理](Data-preprocess)
-  - [模型配置及运行](Executation-and-calibration)
-  - [数据后处理](result-postprocess)
-- SEIMS开发指南
-  - [总体介绍](Tech-Introduction)
-  - [开发环境配置](Develop-environment)
-  - [开发规范](Coding-protocol)
-  - [模块开发Demo](Module-demo)
-  - [模块开发状态](Module-in-development)
-  - [名词缩写规范](Global-abbreviation)
-  - [更新日志](ChangeLOG)
-- 示例数据
-  - [店埠河上游小流域](Dianbu)
-- 其他
-  - [Github简明操作指南](Git-guidance)
-  - [MongoDB安装及配置](MongoDB-install-and-config)
-  - [友情链接](useful-links)
+- Config and Run SEIMS-based model
+  - [Preprocessing program](Construct-python-env)
+  - [Data preparation](Data-preparation)
+  - [Data preprocess](Data-preprocess)
+  - [Model configuration and executation](Executation-and-calibration)
+  - [Postprocess](result-postprocess)
+- Developing guidance
+  - [Overall design](Tech-Introduction)
+  - [Workflow of main program](MainProgram)
+  - [Developing environment](Develop-environment)
+  - [Coding protocol](Coding-protocol)
+  - [Demo of module development](Module-demo)
+  - [Abbreviation](Global-abbreviation)
+  - [Changelog](ChangeLOG)
+- Demo data
+  - [Dianbu watershed](Dianbu)
+- Others
+  - [Simple Github guidance](Git-guidance)
+  - [Installation and configuration of MongoDB](MongoDB-install-and-config)
+  - [Useful links](useful-links)
