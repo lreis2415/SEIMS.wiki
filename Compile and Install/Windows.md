@@ -83,7 +83,7 @@ Windows下的配置步骤为：
 
 + 至此，`mongo-c-driver`即编译安装完成了，在`C:\mongo-c-driver`目录下能看到`bin`, `include`, `lib`文件夹。
 
-+ 将`C:\mongo-c-driver`添加至环境变量，命名为`MONGOC_ROOT_DIR`。
++ 将`C:\mongo-c-driver`添加至环境变量，命名为`MONGOC_ROOT`。
 
 + 新建系统环境变量`MONGOC_LIB_DIR` ，其值为`C:\mongo-c-driver\bin`，并将`%MONGOC_LIB_DIR%`添加至环境变量`PATH`中。
 
