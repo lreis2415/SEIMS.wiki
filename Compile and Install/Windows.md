@@ -55,7 +55,7 @@ SEIMS的矢栅数据读写基于`GDAL 1.x`编写，需要分别安装GDAL的C++�
 + C++：推荐采用[Tamas Szekeres's Windows GDAL binaries](http://www.gisinternals.com/release.php) 编译好的版本，
   + **注意**：安装完成之后，除了`GDAL_DATA`外，还需要在环境变量里添加一个`GDAL_DIR`，赋值为你的GDAL安装目录，如`C:\GDAL`，以便CMake在编译时能够找得到GDAL依赖库。
   + **注意**：为了方便将来程序能够找到GDAL的诸多动态链接库，建议新建`GDAL_PATHS`环境变量`C:\GDAL;C:\GDAL\bin;C:\GDAL\bin\proj\apps;C:\GDAL\bin\gdal\apps;C:\GDAL\bin\ms\apps;C:\GDAL\bin\curl;`，并将`%GDAL_PATHS%`添加至环境变量`PATH`中。
-+ Python：推荐采用[Tamas Szekeres's Windows GDAL binaries](http://www.gisinternals.com/release.php)编译发布的版本（`.whl` 格式），下载时请注意区分32位或64位版本，利用`pip install </path/to/gdal.whl>` 命令安装即可。
++ Python：推荐采用[Unofficial Windows Binaries for Python Extension Packages by Christoph Gohlke](https://www.lfd.uci.edu/~gohlke/pythonlibs/)编译发布的版本（`.whl` 格式），下载时请注意区分32位或64位版本，利用`pip install </path/to/gdal.whl>` 命令安装即可。
 
 ## 1.4. mongo-c-driver
 
